@@ -1,0 +1,20 @@
+# Core dependencies
+fastapi==0.100.0
+uvicorn==0.23.0
+requests==2.31.0
+pydantic==1.10.9  # Pinned for Rasa compatibility
+python-dotenv==1.0.0
+flake8==7.0.0     # Python linting
+black==22.3.0     # Python formatting
+openai==1.0.0     # Optional AI suggestions
+packaging==20.9   # For Rasa compatibility
+sentry-sdk==1.14.0  # For Rasa compatibility
+
+# Note: The following tools should be installed separately using their respective package managers:
+# - eslint: Install via npm (Node.js package manager)
+#   npm install -g eslint
+# - prettier: Install via npm (Code formatting)
+#   npm install -g prettier
+# - checkstyle: Install via Maven or download JAR
+# - golangci-lint: Install via Go tools
+# - clang-tidy: Install via system package manager
