@@ -1,25 +1,27 @@
-import os
-from dotenv import load_dotenv
+def create_html_report(data: dict):
+    scores = data["scores"]
 
-# Load environment variables from .env
-load_dotenv()
+    html = f"""
+    <html>
+    <body style="font-family: Arial; padding: 20px;">
+        <h1>🤖 CodeSage PR Review</h1>
 
-# GitHub token and OpenAI API key
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+        <h2>Scores</h2>
+        <ul>
+            <li><b>Title:</b> {scores.get("title", 0)}/10</li>
+            <li><b>Description:</b> {scores.get("description", 0)}/10</li>
+            <li><b>Code Quality:</b> {scores.get("code", 0)}/10</li>
+        </ul>
 
-# Helper function to calculate a score between 0-10
-def calculate_score(issues_found, max_penalty=10):
-    """
-    issues_found: number of issues detected
-    max_penalty: maximum points to deduct
-    """
-    score = max(10 - issues_found, 0)
-    return score
+        <h2>Summary</h2>
+        <p>{data.get("summary", "No summary available.")}</p>
 
-# Helper to format feedback nicely
-def format_feedback(feedback_list):
+        <h2>Suggestions</h2>
+        <ul>
+            {''.join([f"<li>{s}</li>" for s in data.get('suggestions', [])])}
+        </ul>
+    </body>
+    </html>
     """
-    feedback_list: list of strings describing issues
-    """
-    return "\n".join(feedback_list) if feedback_list else "- ✅ No issues found!"
+
+    return html

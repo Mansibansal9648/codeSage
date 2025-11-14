@@ -1,19 +1,38 @@
-def validate_pr(title: str, description: str):
-    score = 10
-    feedback = ""
+from app.aiEngine import call_model
 
-    # Title convention
-    if not any(title.lower().startswith(prefix) for prefix in ["feat/", "fix/", "docs/", "chore/"]):
-        feedback += "- ⚠️ PR title does not follow naming convention.\n"
-        score -= 3
-    else:
-        feedback += "- ✅ PR title format is good.\n"
 
-    # Description check
-    if len(description) < 20:
-        feedback += "- ⚠️ PR description is too short, add motivation and context.\n"
-        score -= 3
-    else:
-        feedback += "- ✅ PR description looks good.\n"
+async def validatePr(title: str, description: str, file_analysis: dict):
+    prompt = f"""
+You are an AI PR reviewer. Analyze the following PR:
 
-    return score, feedback
+Title: {title}
+Description: {description}
+File Analysis: {file_analysis}
+
+Return ONLY JSON in this format:
+
+{{
+  "scores": {{
+    "title": <0-10>,
+    "description": <0-10>,
+    "code": <0-10>
+  }},
+  "summary": "short summary",
+  "suggestions": ["point1", "point2"]
+}}
+"""
+
+    result = await call_model(prompt)
+
+    # Safe extraction (avoid KeyError)
+    scores = result.get("scores", {})
+
+    return {
+        "scores": {
+            "title": scores.get("title", 0),
+            "description": scores.get("description", 0),
+            "code": scores.get("code", 0)
+        },
+        "summary": result.get("summary", "No summary generated."),
+        "suggestions": result.get("suggestions", [])
+    }
