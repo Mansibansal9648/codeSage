@@ -1,20 +1,42 @@
-import openai, os
-openai.api_key = os.getenv("OPENAI_API_KEY")
+import google.generativeai as genai
+import os
 
-def ai_review(title, description, files):
-    try:
-        prompt = f"""
-Review this PR for a senior developer:
-Title: {title}
-Description: {description}
-Files: {files}
-Provide suggestions for improvement, missing tests, or clarity issues.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+
+genai.configure(api_key=GEMINI_API_KEY)
+
+MODEL = "gemini-2.5-flash"
+
+async def analyze_pr(title, description, diff_text):
+    prompt = f"""
+You are a senior software engineer. Review this pull request in depth.
+
+PR Title:
+{title}
+
+PR Description:
+{description}
+
+PR Diff:
+{diff_text}
+
+### Provide:
+- Code quality issues
+- Naming issues
+- Code smells
+- Null pointer risks
+- Unused imports
+- Logging improvements
+- Performance issues
+- Security concerns
+- Missing validations
+- Best practice violations
+- **Line number & file name wherever possible**
+- **Suggestions with corrected code**
+
+Return output in simple markdown format.
 """
-        response = openai.ChatCompletion.create(
-            model="gpt-4o-mini",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=150
-        )
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        return f"No AI feedback available. ({str(e)})"
+
+    model = genai.GenerativeModel(MODEL)
+    response = model.generate_content(prompt)
+    return response.text

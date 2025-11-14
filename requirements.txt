@@ -18,3 +18,10 @@ sentry-sdk==1.14.0  # For Rasa compatibility
 # - checkstyle: Install via Maven or download JAR
 # - golangci-lint: Install via Go tools
 # - clang-tidy: Install via system package manager
+
+
+fastapi
+uvicorn
+google-generativeai
+python-dotenv
+httpx
