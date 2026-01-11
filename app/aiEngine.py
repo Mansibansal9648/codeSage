@@ -7,12 +7,16 @@ genai.configure(api_key=GEMINI_API_KEY)
 
 MODEL = "gemini-2.5-flash"
 
-async def analyze_pr(title, description, diff_text):
+async def analyze_pr(title, description, diff_text, sonar_issues):
     prompt = f"""
-You are a senior software engineer performing a PR review.  
+You are a senior software engineer performing a PR review.
 Generate a high-quality, concise, professional review similar to tools like CodeGuru, SonarQube, and GitHub Advanced Security.
 
-Your output MUST be actionable, specific, and extremely helpful.
+IMPORTANT:
+- SonarCloud issues are STATIC ANALYSIS findings and MUST be treated as HIGH CONFIDENCE.
+- If a Sonar issue exists, it MUST appear in the Review section.
+- Do NOT contradict Sonar findings.
+- Prefer Sonar issues over subjective opinions.
 
 ──────────────────────────────────────────────────────────
 PR Title:
@@ -23,6 +27,10 @@ PR Description:
 
 PR Diff:
 {diff_text}
+
+──────────────────────────────────────────────────────────
+SonarCloud Findings (Authoritative):
+{sonar_issues}
 ──────────────────────────────────────────────────────────
 
 # CodeSage Review Summary
@@ -33,22 +41,14 @@ Provide:
 - 1–2 issues with the title
 - 1–2 suggested improved titles (VERY specific)
 
-Format example:
-**Issue:** The title is too vague.  
-**Suggestion:** Use a clearer descriptive title, e.g., "Add PR Validation API for UI Workflow".
-
 ## Description Review
 Provide:
-- Issues with description (missing context, unclear behavior)
+- Issues with description
 - Improved description example (short but meaningful)
-
-Format example:
-**Issue:** Description repeats the title and lacks API behavior details.  
-**Suggestion:** Add expected request/response, motivation, and any constraints.
 
 ## Summary
 Provide:
-- 2–3 lines summarizing what the PR does  
+- 2–3 lines summarizing what the PR does
 - Main weaknesses or missing considerations
 
 ## Review
@@ -58,17 +58,17 @@ For EVERY issue (critical + minor), follow EXACT format:
 **Suggestion:** <short actionable fix + inline code change>
 
 RULES:
-- MUST include line numbers & file names
+- MUST include Sonar issues
 - Keep each issue + suggestion ≤ 3–5 lines
 - Include coding issues, API design issues, style issues, config issues, hygiene, naming, comments, error-handling, null checks, security, performance, tests, etc.
 - No long explanations
-- No complete rewrites
-- Inline fixes only (e.g., `replace X with Y`)
+- MUST include line numbers & file names
+- Inline fixes only
 - Not more than ~300–400 words total
 
 Your tone: concise, senior-level, authoritative.
 """
 
     model = genai.GenerativeModel(MODEL)
-    response = model.generate_content(prompt)
+    response = await model.generate_content_async(prompt)
     return response.text
