@@ -89,6 +89,9 @@ CodeSage is an intelligent Pull Request review assistant that provides automated
 
 1. **Start the server**
    ```bash
+   source .venv/bin/activate  # On Unix/macOS
+   # or
+   .venv\Scripts\activate  # On Windows
    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
